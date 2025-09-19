@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.10/css/weather-icons.min.css">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLIMA RIVAS</title>
+</head>
+<body>
+    <h1>APP DEL CLIMA</h1>
+    <input class="inputCity" placeholder="CIUDAD">
+    <button id="btn">BUSCAR</button>
+    <div id="container"></div>
+    
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $('#btn').click(function(){
+            var city = $('.inputCity').val();
+            const apiKey = 'eabab65e54b94dd09c0223613251109';
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&lang=es`;
+            // Intentar obtener de caché
+            let cacheKey = 'weather_' + city.toLowerCase();
+            let cacheData = localStorage.getItem(cacheKey);
+            let cacheTime = localStorage.getItem(cacheKey + '_time');
+            let now = Date.now();
+            // Si hay caché y no han pasado más de 10 minutos (600000 ms)
+            if (cacheData && cacheTime && (now - parseInt(cacheTime) < 600000)) {
+                let data = JSON.parse(cacheData);
+                mostrarClima(data);
+            } else {
+                $.getJSON(url, function(data){
+                    // Guardar en caché
+                    localStorage.setItem(cacheKey, JSON.stringify(data));
+                    localStorage.setItem(cacheKey + '_time', now.toString());
+                    mostrarClima(data);
+                });
+            }
+            function mostrarClima(data) {
+                var htmlClims = `<p>Ciudad: ${data.location.name}</p>`;
+                htmlClims += `<p>Temperatura: ${data.current.temp_c}°C</p>`;
+                htmlClims += `<p>Condición: ${data.current.condition.text}</p>`;
+                $("#container").html(htmlClims);
+            }
+        });
+    </script>
+    <script src="JS/MAIN.js"></script>
+</body>
+</html>
